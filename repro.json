@@ -1,0 +1,20 @@
+{
+  "ghsaId": "GHSA-x3wm-hffr-chwm",
+  "vulnClass": "sql-injection",
+  "language": "java",
+  "tier": "unit",
+  "setup": [
+    "mvn compile -DskipTests -Dmaven.compiler.failOnError=false -q 2>/dev/null || true"
+  ],
+  "command": "bash scripts/repro.sh",
+  "timeoutSeconds": 300,
+  "vulnerable": {
+    "expectedExitCode": 0,
+    "expectedMarker": "REPRO_VULN_CONFIRMED"
+  },
+  "fixed": {
+    "expectedExitCode": 0,
+    "expectedMarker": "REPRO_VULN_NOT_REPRODUCED"
+  },
+  "notes": "In simple query mode (preferQueryMode=simple), SimpleParameterList.toString() for binary-encoded numeric types (INT4 etc.) returned raw number strings without quoting or parenthesization. When the application SQL negated a parameter (e.g. SELECT -$1) and the parameter had a negative value, the interpolation produced the SQL line-comment token '--' (e.g. SELECT --1), commenting out the rest of that line and potentially altering query semantics to enable injection. The fix wraps all parameter values in parentheses with a type cast, e.g. ('-1'::int4), preventing line-comment generation."
+}
