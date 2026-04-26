@@ -1,0 +1,20 @@
+{
+  "ghsaId": "GHSA-x3wm-hffr-chwm",
+  "vulnClass": "sql-injection",
+  "language": "java",
+  "tier": "unit",
+  "setup": [
+    "mvn compile test-compile -DskipTests --batch-mode -q"
+  ],
+  "command": "bash scripts/repro.sh",
+  "timeoutSeconds": 300,
+  "vulnerable": {
+    "expectedExitCode": 0,
+    "expectedMarker": "REPRO_VULN_CONFIRMED"
+  },
+  "fixed": {
+    "expectedExitCode": 0,
+    "expectedMarker": "REPRO_VULN_NOT_REPRODUCED"
+  },
+  "notes": "NativeQuery.toString(ParameterList) always passes standardConformingStrings=true to SimpleParameterList.toString(), so backslashes are never escaped. When preferQueryMode=simple, the driver inlines parameters into the SQL string via sendSimpleQuery. An attacker who controls a string parameter can send a value like \\' OR 1=1 -- which, on a server with standard_conforming_strings=off, causes the backslash-quote to be interpreted as an escaped quote, terminating the string literal early and injecting arbitrary SQL. The unit test asserts that the rendered SQL does not contain an unescaped backslash-quote sequence; it fails on vulnerable code and passes on fixed code."
+}
